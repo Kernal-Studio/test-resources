@@ -1,0 +1,72 @@
+# Kernal Studio test resources
+
+Reference files for the emulator tests of Kernal Studio, a Commodore 64 development IDE.
+They are optional: the IDE works without them, and the tests that need them are skipped
+when they are missing. They live in their own repository because their licenses differ from
+the IDE's (MIT).
+
+## Contents
+
+| Path | Contents | Setting in `c64.toml` (`[tests]`) |
+|---|---|---|
+| `dormann/6502_functional_test.bin` | 6502 functional test, 64 KB image | `dormann` |
+| `dormann/65C02_extended_opcodes_test.bin` | 65C02 test, 64 KB image (not used by the IDE: the C64 has a 6510) | |
+| `dormann/*.a65`, `*.a65c`, `report.i65` | Sources of both binaries | |
+| `dormann/*.lst` | Assembly listings, to find the test behind a trap address | |
+| `vice-captures/vice-boot.png` | C64 startup screen | `vice_boot_screen` |
+| `vice-captures/programs/*.png` | Screens of the VIC-II and CIA test programs | `vice_references` (the folder) |
+| `SHA256SUMS` | Checksums of the files above | |
+
+No Commodore ROM is included, and none may be added.
+
+## Licenses
+
+There is no single license: each folder has its own (summary in [LICENSE.md](LICENSE.md)).
+
+### `dormann/`: GPL-3.0-or-later
+
+© 2012-2017 Klaus Dormann. Text: [dormann/LICENSE](dormann/LICENSE).
+
+Unmodified files from
+[Klaus2m5/6502_65C02_functional_tests](https://github.com/Klaus2m5/6502_65C02_functional_tests),
+all taken at commit `fe99e5616243a1bdbceaf5907390ce4443de7db0` (2017-12-07).
+
+That commit is the one the binaries were built from. The upstream source of the 6502 test
+was changed on 2020-01-05, but its binary was not rebuilt. Do not update the source without
+the matching binary.
+
+To rebuild: AS65 1.42 by Frank A. Kingswood (`as65_142.zip` in the upstream repository),
+with the switches given at the top of each source file. Among them, `-s2` writes an Intel
+HEX file; leave it out to get a binary.
+
+### `vice-captures/`: MIT
+
+© 2026 martin-damien. Text: [vice-captures/LICENSE](vice-captures/LICENSE).
+
+Screens of a PAL C64, 384 × 272 with normal borders, taken with VICE 3.x (`x64sc`). VICE
+is GPL software, but these images contain none of its code. The captures in `programs/` show
+test programs written for Kernal Studio (`tests/fixtures/asm/` in its repository).
+
+Some captures show text in the C64 character set, and `vice-boot.png` shows the startup
+message. Those come from the Commodore ROMs and belong to their rights holders; the MIT
+license does not cover them.
+
+To take them again, from the Kernal Studio repository: `cargo run -p c64-tests --bin
+vice_captures` for `programs/`, and the command in
+`docs/decisions/0004-text-vic-and-minimal-cia.md` for `vice-boot.png`.
+
+## Checking and updating
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+After changing a file:
+
+```bash
+find dormann vice-captures -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+```
+
+To download the files from a program, use a tag or a commit rather than a branch, so that
+they cannot change unexpectedly:
+`https://raw.githubusercontent.com/<owner>/kernal-studio-tests-resources/<tag>/<path>`.
