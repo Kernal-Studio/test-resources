@@ -16,6 +16,7 @@ the IDE's (MIT).
 | `vice-captures/vice-boot.png` | C64 startup screen | `vice_boot_screen` |
 | `vice-captures/programs/*.png` | Screens of the VIC-II and CIA test programs | `vice_references` (the folder) |
 | `vice-drive/*/` | 1541 test programs of VICE on their disk images (G64 and D64): HLS protection, track scanner, track skew, RPM | `vice_drive` (the folder) |
+| `vice-carts/*/` | Cartridge test programs of VICE (CRT files, and PRGs run with a dummy cartridge): EasyFlash, Action Replay | `vice_carts` (the folder) |
 | `SHA256SUMS` | Checksums of the files above | |
 
 No Commodore ROM is included, and none may be added.
@@ -74,6 +75,24 @@ $FF when it fails.
 | `skew/skew.g64`, `skew/skew.d64` | Track skew: G64 tracks kept as they are (aligned), D64 tracks laid out like a DOS format (not aligned) |
 | `rpm/rpm.g64` | Rotation speed measured by the drive: 300 rpm ± 1 % (`rpm1`, the first program) |
 
+### `vice-carts/`: GPL-2.0-or-later
+
+From the VICE repository, `testprogs/C64/carts/` at Subversion revision 46550
+(<https://svn.code.sf.net/p/vice-emu/code/testprogs/C64/carts/>), by the VICE team and the
+authors named in the files (AR+Co Acid RAM Test: Count Zero). VICE is distributed under the
+GNU GPL version 2 or later: [vice-carts/LICENSE](vice-carts/LICENSE). Only three folders are
+kept, unmodified except that the combined `aracidtest` program (`aracidtest.asm`,
+`aracidtest.prg`, `AR+Co_AcidRamTest.d64`) and the tune it plays (`monty.sid`, a commercial
+game music) were left out: its `Makefile` still names them. The separate tests are complete.
+Each program writes its result to $D7FF: 0 when it passes, $FF when it fails.
+
+| File | Checks |
+|---|---|
+| `ef-test/ef_test.crt` | EasyFlash: banks, modes, RAM at $DF00 |
+| `nordicpower/artest.crt` | Action Replay: what each mode maps at ROML, ROMH, I/O 1 and I/O 2 |
+| `nordicpower/arramwrite.crt` | Action Replay, mode $22: where writes to ROML and ROMH go |
+| `aracidtest/test-*-ar.prg` | Action Replay RAM, run with `aracidtest/ardummy.crt`: RAM detection and size, RAM through I/O 2, RAM writes |
+
 ## Checking and updating
 
 ```bash
@@ -83,7 +102,7 @@ sha256sum -c SHA256SUMS
 After changing a file:
 
 ```bash
-find dormann vice-captures vice-drive -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+find dormann vice-captures vice-drive vice-carts -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
 ```
 
 To download the files from a program, use a tag or a commit rather than a branch, so that
