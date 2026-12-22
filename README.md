@@ -15,6 +15,7 @@ the IDE's (MIT).
 | `dormann/*.lst` | Assembly listings, to find the test behind a trap address | |
 | `vice-captures/vice-boot.png` | C64 startup screen | `vice_boot_screen` |
 | `vice-captures/programs/*.png` | Screens of the VIC-II and CIA test programs | `vice_references` (the folder) |
+| `vice-drive/*/` | 1541 test programs of VICE on their disk images (G64 and D64): HLS protection, track scanner, track skew, RPM | `vice_drive` (the folder) |
 | `SHA256SUMS` | Checksums of the files above | |
 
 No Commodore ROM is included, and none may be added.
@@ -55,6 +56,24 @@ To take them again, from the Kernal Studio repository: `cargo run -p c64-tests -
 vice_captures` for `programs/`, and the command in
 `docs/decisions/0004-text-vic-and-minimal-cia.md` for `vice-boot.png`.
 
+### `vice-drive/`: GPL-2.0-or-later
+
+From the VICE repository, `testprogs/drive/` at Subversion revision 46550
+(<https://svn.code.sf.net/p/vice-emu/code/testprogs/drive/>), unmodified, by the VICE team
+and the authors named in the files (skew test: Krill/Plush). VICE is distributed under the
+GNU GPL version 2 or later: [vice-drive/LICENSE](vice-drive/LICENSE). Each folder keeps the
+sources of its program (`*.asm`, with `framework.asm` and `framework-drive.asm`), its
+`readme.txt` and its `Makefile` (ACME and VICE's `c1541`); the compiled programs are on the
+disk images. Each program writes its result to $D7FF, VICE's "debug cart": 0 when it passes,
+$FF when it fails.
+
+| Image | Checks |
+|---|---|
+| `hls-protection/hlstest.g64` | A copy protection of many commercial games: tracks written at a higher density, timing of the SO line after a sync |
+| `scanner/scan35.g64`, `scan40.g64`, `scan42.g64` and the `.d64` | Every sector of 35, 40 or 42 tracks reads back with the expected content |
+| `skew/skew.g64`, `skew/skew.d64` | Track skew: G64 tracks kept as they are (aligned), D64 tracks laid out like a DOS format (not aligned) |
+| `rpm/rpm.g64` | Rotation speed measured by the drive: 300 rpm ± 1 % (`rpm1`, the first program) |
+
 ## Checking and updating
 
 ```bash
@@ -64,7 +83,7 @@ sha256sum -c SHA256SUMS
 After changing a file:
 
 ```bash
-find dormann vice-captures -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+find dormann vice-captures vice-drive -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
 ```
 
 To download the files from a program, use a tag or a commit rather than a branch, so that
