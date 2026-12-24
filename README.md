@@ -55,7 +55,7 @@ license does not cover them.
 
 To take them again, from the Kernal Studio repository: `cargo run -p c64-tests --bin
 vice_captures` for `programs/`, and the command in
-`docs/decisions/0004-text-vic-and-minimal-cia.md` for `vice-boot.png`.
+`docs/decisions/0012-comparison-with-vice.md` for `vice-boot.png`.
 
 ### `vice-drive/`: GPL-2.0-or-later
 
