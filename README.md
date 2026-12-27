@@ -15,9 +15,17 @@ the IDE's (MIT).
 | `dormann/*.lst` | Assembly listings, to find the test behind a trap address | |
 | `vice-captures/vice-boot.png` | C64 startup screen | `vice_boot_screen` |
 | `vice-captures/programs/*.png` | Screens of the VIC-II and CIA test programs | `vice_references` (the folder) |
+| `vice-captures/open-roms/*.png` | The same programs with Open ROMs instead of the Commodore ROMs | |
+| `open-roms/` | Open ROMs: free KERNAL, BASIC and character ROMs of the C64 | |
+| `programs/*.prg` | The VIC-II, CIA and SID test programs, assembled | |
 | `vice-drive/*/` | 1541 test programs of VICE on their disk images (G64 and D64): HLS protection, track scanner, track skew, RPM | `vice_drive` (the folder) |
 | `vice-carts/*/` | Cartridge test programs of VICE (CRT files, and PRGs run with a dummy cartridge): EasyFlash, Action Replay | `vice_carts` (the folder) |
 | `SHA256SUMS` | Checksums of the files above | |
+
+`open-roms/`, `programs/` and `vice-captures/open-roms/` go together: they let everybody run the
+VIC-II, CIA and snapshot tests, the CI included, without the Commodore ROMs nor Kick Assembler.
+The tests find them in a clone of this repository named `test-resources` next to the one of
+Kernal Studio, or in the folder named by the `C64_TEST_RESOURCES` variable.
 
 No Commodore ROM is included, and none may be added.
 
@@ -56,6 +64,32 @@ license does not cover them.
 To take them again, from the Kernal Studio repository: `cargo run -p c64-tests --bin
 vice_captures` for `programs/`, and the command in
 `docs/decisions/0012-comparison-with-vice.md` for `vice-boot.png`.
+
+The captures in `open-roms/` were taken with the ROMs of the `open-roms/` folder: the letters
+they show come from those. `splits` is missing on purpose: with these ROMs, its picture changes by a few
+pixels from one VICE run to the next. To take them again, with the assembled programs:
+`cargo run -p c64-tests --bin vice_captures -- --open-roms`.
+
+### `open-roms/`: LGPL-3.0-or-later, some BASIC files MIT
+
+© 2019 Paul Gardner-Stephen, © 2019-2021 Roman Standzikowski (FeralChild64); some BASIC files
+© Microsoft Corporation (MIT). Texts: [open-roms/LICENSE](open-roms/LICENSE),
+[COPYING.LESSER](open-roms/COPYING.LESSER) and [COPYING](open-roms/COPYING).
+
+Unmodified files from the `bin/` folder of [MEGA65/open-roms](https://github.com/MEGA65/open-roms), all
+taken at commit `ad178dbe4d48cd6a317737a8e0e7e662f7e33d32`. Their sources are in the same
+repository, at the same commit:
+<https://github.com/MEGA65/open-roms/tree/ad178dbe4d48cd6a317737a8e0e7e662f7e33d32>.
+
+Changing these ROMs means taking the captures again.
+
+### `programs/`: MIT
+
+© 2026 martin-damien. Text: [vice-captures/LICENSE](vice-captures/LICENSE).
+
+Test programs written for Kernal Studio, assembled with Kick Assembler from
+`tests/fixtures/asm/` in its repository. A test of Kernal Studio checks that they match
+their sources.
 
 ### `vice-drive/`: GPL-2.0-or-later
 
@@ -102,7 +136,7 @@ sha256sum -c SHA256SUMS
 After changing a file:
 
 ```bash
-find dormann vice-captures vice-drive vice-carts -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+find dormann open-roms programs vice-captures vice-drive vice-carts -type f | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
 ```
 
 To download the files from a program, use a tag or a commit rather than a branch, so that
